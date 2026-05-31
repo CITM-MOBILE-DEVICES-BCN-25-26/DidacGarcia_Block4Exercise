@@ -1,0 +1,28 @@
+﻿Optimization Approach
+
+
+Tools Used:
+* Profiler: Used to analyze the process done by the CPU each frame. We looked inside the Update of each gameobject in order to find out which processes caused the poor performance.
+* Frame Debugger: Used to analyze the process done by the GPU in order to render each frame. We saw all the steps to find out if there are process that are not necessary or too heavy.
+
+
+Optimization Problems:
+* CPU Bound Problems:
+   * Every Cube is calculating the distance between them and every other cube while also printing a Log for each calculation. This is the biggest performance issue.
+   * During the Spawn of the cubes, we do an AddComponent of the UnoptimizedDistanceCube script instead of having it in the prefab automatically.
+* GPU Bound Problems:
+   * We have 2 Main Cameras in the scene, causing us to render the scene 2 times each frame.
+   * We have a Canvas with a Timer that updates each frame and 2 buttons. Having them in the same Canvas causes us to render the whole UI each time we update the Timer, rendering the buttons multiple times without them ever changing.
+
+
+Optimization Solutions:
+* CPU Bound:
+   * In order to solve the biggest problem, calculating the distances between all the cubes and printing them, we created a CubeDistanceManager. This script has a List with all the Cubes spawned. Then, in the Update it calculates all the distances for all the cubes once. For printing the information we use a StringBuilder, after each calculation we append a new line with the new information and at the end of all the calculations we print one single log with all the distances calculated.
+   * Now that we use a CubeDistanceManager, the Cubes don’t need any script so we deleted the AddComponent line.
+* GPU Bound:
+   * We deleted the second Main Camera to avoid rendering two times the scene each frame.
+   * We divided the Canvas into two Canvases: CanvasTimer and CanvasButtons. This way when the Timer is updated the GPU only renders the CanvasTimer while the CanvasButtons stays the same.
+
+
+Final Comparison:
+After all the optimizations we have done we gained 80 FPS in total. Before we had 50 CubeUpdates that lasted 2.5ms, now we have only 1 update that lasts 5.2ms. We also reduced almost in half the render time, thanks to deleting the second Main Camera: before the render took 36 steps and now it only takes 20 steps.
